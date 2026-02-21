@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SplitSmart — Group Dashboard</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <a href="/" style="text-decoration: none; color: var(--text-light); font-weight: 600;">← Back</a>
+                <h1 id="groupTitle">Loading...</h1>
+            </div>
+            <button class="btn btn-primary" onclick="showModal('addExpenseModal')">Add Expense</button>
+        </header>
+
+        <div class="grid-2">
+            <!-- Wallet Card -->
+            <div class="card">
+                <div class="flex-between" style="margin-bottom: 1rem;">
+                    <h3>Group Wallet</h3>
+                    <button class="btn btn-outline" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;"
+                        onclick="showModal('addContributionModal')">Add Funds</button>
+                </div>
+                <div style="font-size: 2.5rem; font-weight: 800; margin: 1rem 0;">₹<span id="totalWallet">0</span></div>
+                <div id="walletStats" style="font-size: 0.9rem; color: var(--text-light);">
+                    <!-- Mini stats injected here -->
+                </div>
+            </div>
+
+            <!-- Members Card -->
+            <div class="card">
+                <div class="flex-between" style="margin-bottom: 1rem;">
+                    <h3>Members</h3>
+                    <button class="btn btn-outline" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;"
+                        onclick="showModal('addMemberModal')">+ Member</button>
+                </div>
+                <div id="membersList" style="max-height: 150px; overflow-y: auto;">
+                    <!-- Members injected here -->
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <!-- Balances -->
+            <div class="card">
+                <h3 style="margin-bottom: 1.5rem;">Balances</h3>
+                <div id="balancesContainer">
+                    <!-- Balances injected here -->
+                </div>
+            </div>
+
+            <!-- History -->
+            <div class="card">
+                <h3 style="margin-bottom: 1.5rem;">Expense History</h3>
+                <div id="expensesHistory" style="max-height: 400px; overflow-y: auto;">
+                    <!-- History injected here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="addMemberModal" class="modal-overlay">
+        <div class="modal">
+            <h2 style="margin-bottom: 1.5rem;">Add Member</h2>
+            <div class="form-group">
+                <label>Name</label>
+                <input type="text" id="memberName" class="form-control" placeholder="Friend's Name">
+            </div>
+            <div class="flex-between">
+                <button class="btn btn-outline" onclick="hideModal('addMemberModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="handleAddMember()">Add</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="addContributionModal" class="modal-overlay">
+        <div class="modal">
+            <h2 style="margin-bottom: 1.5rem;">Add Contribution</h2>
+            <div class="form-group">
+                <label>Member</label>
+                <select id="contributionMember" class="form-control"></select>
+            </div>
+            <div class="form-group">
+                <label>Amount (₹)</label>
+                <input type="number" id="contributionAmount" class="form-control" placeholder="0">
+            </div>
+            <div class="flex-between">
+                <button class="btn btn-outline" onclick="hideModal('addContributionModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="handleAddContribution()">Add Funds</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="addExpenseModal" class="modal-overlay">
+        <div class="modal">
+            <h2 style="margin-bottom: 1.5rem;">New Expense</h2>
+            <div class="form-group">
+                <label>What for?</label>
+                <input type="text" id="expenseTitle" class="form-control" placeholder="Dinner, Cab, Drinks...">
+            </div>
+            <div class="form-group">
+                <label>Amount (₹)</label>
+                <input type="number" id="expenseAmount" class="form-control" placeholder="0">
+            </div>
+            <div class="form-group">
+                <label>Date & Time</label>
+                <input type="datetime-local" id="expenseTime" class="form-control">
+            </div>
+            <div class="form-group">
+                <label>Who paid?</label>
+                <select id="expensePayer" class="form-control"></select>
+            </div>
+            <div class="form-group">
+                <label>Split between</label>
+                <div id="splitPreview" style="margin-bottom: 0.5rem; font-size: 0.85rem;"></div>
+                <div id="participantsCheckboxes"
+                    style="max-height: 120px; overflow-y: auto; border: 1px solid var(--border); padding: 0.5rem; border-radius: var(--radius);">
+                    <!-- Checkboxes injected here -->
+                </div>
+            </div>
+            <div class="flex-between">
+                <button class="btn btn-outline" onclick="hideModal('addExpenseModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="handleAddExpense()">Add Expense</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="memberActivityModal" class="modal-overlay">
+        <div class="modal" style="max-width: 600px;">
+            <h2 id="activityMemberName" style="margin-bottom: 1rem;">Member Activity</h2>
+            <div id="activityLog" style="max-height: 400px; overflow-y: auto;">
+                <div class="empty-state">Loading history...</div>
+            </div>
+            <div style="margin-top: 1.5rem; text-align: right;">
+                <button class="btn btn-primary" onclick="hideModal('memberActivityModal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/api.js"></script>
+    <script>
+        const groupId = {{ group_id }};
+        let members = [];
+
+        async function init() {
+            try {
+                const group = await api.getGroupDetails(groupId);
+                document.getElementById('groupTitle').innerText = group.name;
+                members = group.members;
+                renderMembers();
+                loadData();
+            } catch (e) {
+                alert('Error loading group');
+            }
+        }
+
+        function renderMembers() {
+            const list = document.getElementById('membersList');
+            const selects = [document.getElementById('contributionMember'), document.getElementById('expensePayer')];
+            const checkboxes = document.getElementById('participantsCheckboxes');
+
+            list.innerHTML = members.map(m => `
+                <div class="list-item" style="cursor: pointer;" onclick="showMemberActivity(${m.id}, '${m.name}')">
+                    <span style="font-weight: 600;">👤 ${m.name}</span>
+                    <button class="btn btn-outline" style="padding: 0.2rem 0.5rem; color: var(--danger); border-color: var(--danger); font-size: 0.75rem;" onclick="event.stopPropagation(); handleDeleteMember(${m.id})">Delete</button>
+                </div>
+            `).join('') || '<div class="empty-state">No members.</div>';
+
+            const options = members.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+            document.getElementById('contributionMember').innerHTML = options;
+            document.getElementById('expensePayer').innerHTML = `<option value="wallet" style="font-weight: 800; color: var(--primary);">💰 Group Wallet</option>` + options;
+
+            checkboxes.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0; border-bottom: 1px solid var(--border); margin-bottom: 0.5rem;">
+                    <input type="checkbox" id="selectAllParticipants" checked onchange="toggleAllParticipants(this.checked)">
+                    <label for="selectAllParticipants" style="font-weight: 800; color: var(--primary);">Select All</label>
+                </div>
+            ` + members.map(m => `
+                <div style="display: flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0;">
+                    <input type="checkbox" class="participant-check" value="${m.id}" checked onchange="updateSplitPreview()">
+                    <span>${m.name}</span>
+                </div>
+            `).join('');
+
+            updateSplitPreview();
+        }
+
+        function toggleAllParticipants(checked) {
+            document.querySelectorAll('.participant-check').forEach(cb => cb.checked = checked);
+            updateSplitPreview();
+        }
+
+        function updateSplitPreview() {
+            const amount = document.getElementById('expenseAmount').value || 0;
+            const count = document.querySelectorAll('.participant-check:checked').length;
+            const preview = document.getElementById('splitPreview');
+            if (count > 0) {
+                const perPerson = (amount / count).toFixed(2);
+                preview.innerHTML = `<span class="badge badge-success">₹${perPerson} per person</span> (${count} participants)`;
+            } else {
+                preview.innerHTML = `<span class="badge badge-danger">Select at least 1 member</span>`;
+            }
+        }
+
+        document.getElementById('expenseAmount').addEventListener('input', updateSplitPreview);
+
+        async function showMemberActivity(memberId, name) {
+            document.getElementById('activityMemberName').innerText = `👤 Activity for ${name}`;
+            const log = document.getElementById('activityLog');
+            log.innerHTML = '<div class="empty-state animate-pulse">Loading history...</div>';
+            showModal('memberActivityModal');
+
+            try {
+                const data = await api.getMemberActivity(memberId);
+                if (data.activity.length === 0) {
+                    log.innerHTML = '<div class="empty-state">No expense history for this member.</div>';
+                    return;
+                }
+
+                log.innerHTML = data.activity.map(a => {
+                    const date = new Date(a.timestamp).toLocaleString();
+                    return `
+                        <div class="list-item" style="flex-direction: column; align-items: flex-start; padding: 1.25rem 0;">
+                            <div class="flex-between" style="width: 100%; margin-bottom: 0.5rem;">
+                                <strong>${a.title}</strong>
+                                <span class="badge badge-success">Share: ₹${a.share_amount}</span>
+                            </div>
+                            <div style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 0.25rem;">
+                                📅 ${date} • Paid by: ${a.payer_name}
+                            </div>
+                            <div style="font-size: 0.8rem; color: var(--text-light);">
+                                🏃 Went with: ${a.companions.length > 0 ? a.companions.join(', ') : 'No one else'}
+                            </div>
+                            <div style="font-size: 0.75rem; color: var(--primary); margin-top: 0.25rem;">
+                                Total Expense: ₹${a.total_amount}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (e) {
+                log.innerHTML = '<div class="card badge-danger">Error loading activity.</div>';
+            }
+        }
+
+        async function loadData() {
+            try {
+                // Wallet
+                const wallet = await api.getWallet(groupId);
+                document.getElementById('totalWallet').innerText = wallet.total_wallet;
+
+                // Balances
+                const balances = await api.getBalances(groupId);
+                document.getElementById('balancesContainer').innerHTML = balances.map(b => `
+                    <div class="list-item">
+                        <div>
+                            <strong>${b.member_name}</strong>
+                            <div style="font-size: 0.75rem; color: var(--text-light);">Wallet: ₹${b.total_contributed}</div>
+                        </div>
+                        <span class="badge ${b.net_balance >= 0 ? 'badge-success' : 'badge-danger'}">
+                            ${b.net_balance >= 0 ? '+' : ''}${b.net_balance}
+                        </span>
+                    </div>
+                `).join('') || '<div class="empty-state">No balances yet.</div>';
+
+                // History
+                const expenses = await api.getExpenses(groupId);
+                document.getElementById('expensesHistory').innerHTML = expenses.map(e => `
+                    <div class="list-item" style="flex-direction: column; align-items: flex-start;">
+                        <div class="flex-between" style="width: 100%;">
+                            <strong>${e.title}</strong>
+                            <span style="font-weight: 800;">₹${e.amount}</span>
+                        </div>
+                        <div style="font-size: 0.75rem; color: var(--text-light); margin-top: 0.25rem;">
+                            Paid by ${e.payer_name} • Split with ${e.participants.length} members
+                        </div>
+                    </div>
+                `).join('') || '<div class="empty-state">No history yet.</div>';
+
+            } catch (e) { console.error(e); }
+        }
+
+        async function handleAddMember() {
+            const name = document.getElementById('memberName').value;
+            if (!name) return;
+            await api.addMember(groupId, name);
+            hideModal('addMemberModal');
+            document.getElementById('memberName').value = '';
+            init();
+        }
+
+        async function handleDeleteMember(memberId) {
+            if (!confirm('Are you sure you want to delete this member? This will remove all their data from this group.')) return;
+            try {
+                await api.deleteMember(memberId);
+                init();
+            } catch (e) {
+                alert('Failed to delete member. They might have active expenses or wallet history.');
+            }
+        }
+
+        async function handleAddContribution() {
+            const mId = document.getElementById('contributionMember').value;
+            const amount = document.getElementById('contributionAmount').value;
+            if (!amount) return;
+            await api.addContribution(mId, amount);
+            hideModal('addContributionModal');
+            document.getElementById('contributionAmount').value = '';
+            loadData();
+        }
+
+        async function handleAddExpense() {
+            const title = document.getElementById('expenseTitle').value;
+            const amount = document.getElementById('expenseAmount').value;
+            const time = document.getElementById('expenseTime').value;
+            const payerId = document.getElementById('expensePayer').value;
+            const participants = [...document.querySelectorAll('.participant-check:checked')].map(i => i.value);
+
+            if (!title || !amount || !participants.length) return alert('Fill all fields and select participants');
+
+            await api.addExpense(groupId, { title, amount, payer_id: payerId, participants, timestamp: time });
+            hideModal('addExpenseModal');
+            loadData();
+        }
+
+        function showModal(id) {
+            if (id === 'addExpenseModal') {
+                const now = new Date();
+                const offset = now.getTimezoneOffset() * 60000;
+                const localISOTime = (new Date(now - offset)).toISOString().slice(0, 16);
+                document.getElementById('expenseTime').value = localISOTime;
+            }
+            document.getElementById(id).style.display = 'flex';
+        }
+        function hideModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        init();
+    </script>
+</body>
+
+</html>

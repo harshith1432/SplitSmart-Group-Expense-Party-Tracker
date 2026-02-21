@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SplitSmart — Fair Expense Tracking</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>SplitSmart</h1>
+            <button class="btn btn-primary" onclick="showModal('createGroupModal')">+ New Group</button>
+        </header>
+
+        <section id="groupsList">
+            <h2 style="margin-bottom: 1.5rem; font-size: 1.25rem;">Your Groups</h2>
+            <div id="groupsContainer" class="grid-2">
+                <!-- Group cards will be injected here -->
+                <div class="empty-state animate-pulse">Loading groups...</div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Create Group Modal -->
+    <div id="createGroupModal" class="modal-overlay">
+        <div class="modal">
+            <h2 style="margin-bottom: 1.5rem;">Create New Group</h2>
+            <div class="form-group">
+                <label for="groupName">Group Name</label>
+                <input type="text" id="groupName" class="form-control" placeholder="e.g. Goa Trip 2024">
+            </div>
+            <div class="flex-between" style="margin-top: 2rem;">
+                <button class="btn btn-outline" onclick="hideModal('createGroupModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="handleCreateGroup()">Create Group</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/api.js"></script>
+    <script>
+        async function loadGroups() {
+            const container = document.getElementById('groupsContainer');
+            try {
+                const groups = await api.getGroups();
+                if (groups.length === 0) {
+                    container.innerHTML = '<div class="card empty-state" style="grid-column: span 2;">No groups yet. Create one to get started!</div>';
+                    return;
+                }
+                container.innerHTML = groups.map(g => `
+                    <div class="card" onclick="window.location.href='/group/${g.id}'" style="cursor: pointer;">
+                        <h3 style="margin-bottom: 0.5rem;">${g.name}</h3>
+                        <p style="color: var(--text-light); font-size: 0.9rem;">${g.member_count} members</p>
+                    </div>
+                `).join('');
+            } catch (e) {
+                container.innerHTML = '<div class="card badge-danger" style="grid-column: span 2;">Error loading groups.</div>';
+            }
+        }
+
+        async function handleCreateGroup() {
+            const name = document.getElementById('groupName').value;
+            if (!name) return alert('Please enter a group name');
+            
+            try {
+                await api.createGroup(name);
+                hideModal('createGroupModal');
+                document.getElementById('groupName').value = '';
+                loadGroups();
+            } catch (e) {
+                alert('Failed to create group');
+            }
+        }
+
+        function showModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function hideModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        // Initial load
+        loadGroups();
+    </script>
+</body>
+</html>
