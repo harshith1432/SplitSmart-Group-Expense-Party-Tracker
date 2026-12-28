@@ -1,5 +1,7 @@
 # SplitSmart — Group Expense & Shared Wallet Tracker
 
+[![CI](https://github.com/harshith1432/SplitSmart-Group-Expense-Party-Tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/harshith1432/SplitSmart-Group-Expense-Party-Tracker/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) ![Python](https://img.shields.io/badge/python-3.12-blue.svg)
+
 SplitSmart is a full-stack web application designed to help friends manage party, trip, and outing expenses fairly. It features a modern, premium UI with a group wallet system, smart expense splitting, and detailed member activity tracking.
 
 ## 🎯 Objective
